@@ -1,5 +1,10 @@
 # AttackLens
 
+[![CI](https://github.com/DhanyaHegde01/attacklens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DhanyaHegde01/attacklens/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)](tests/)
+
 **AI-powered external attack-surface analyzer.**
 
 AttackLens gives a security engineer or a non-security stakeholder a scannable, prioritized view of an organization's *public* attack surface in under 60 seconds — subdomains, DNS posture, HTTP/TLS security hygiene, exposed sensitive paths, and leaked secrets in client-side JavaScript — followed by an LLM-generated executive summary that translates findings into business language.
