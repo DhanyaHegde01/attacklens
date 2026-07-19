@@ -53,6 +53,7 @@ pip install -e .
 attacklens scan example.com
 attacklens scan example.com --output report.md --json report.json
 attacklens scan example.com --no-ai            # skip LLM, use rule-based summary
+attacklens scan example.com --cve              # also look up CVEs against detected software (+30-60s)
 ```
 
 ### UI (Streamlit)
@@ -97,6 +98,8 @@ docker run --rm attacklens attacklens scan example.com        # CLI mode
 | **TLS** | Certificate expiry, deprecated TLS versions (1.0/1.1), issuer info |
 | **Exposed sensitive paths** | `.env`, `.git/config`, `.aws/credentials`, `/actuator`, `/swagger-ui.html`, `phpinfo.php`, `robots.txt`, `.well-known/security.txt`, and others |
 | **Secret leaks** | Regex-based scan of homepage HTML + linked JavaScript for AWS keys, Google API keys, Stripe live keys, Slack tokens, GitHub PATs, JWTs, and private-key blocks |
+| **Tech fingerprinting** | Detects software from response headers (`Server`, `X-Powered-By`), HTML `<meta name="generator">`, and versioned script filenames (jQuery, Bootstrap, React, Angular, Vue, Lodash, Moment.js) |
+| **CVE lookup** | *(opt-in via `--cve`)* Queries the NIST NVD in real time for CVEs matching detected software + version; ranks by CVSS v3.1 base score and only surfaces MEDIUM-and-above |
 | **AI analysis** | Executive summary, prioritized actions, business-impact narrative — OpenAI or Anthropic if configured, rule-based fallback otherwise |
 
 ---
@@ -112,6 +115,15 @@ export ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 The scan will detect the configured provider automatically. See `.env.example` for all options.
+
+## NVD CVE lookup (optional)
+
+CVE lookup uses the NIST NVD REST API. Without an API key, NVD rate-limits to 5 requests per 30-second window, so a single scan takes 30–60s extra. Grab a free key from [nvd.nist.gov/developers/request-an-api-key](https://nvd.nist.gov/developers/request-an-api-key) and export it to unlock the higher limit (50 req/30s):
+
+```bash
+export NVD_API_KEY=your-key-here
+attacklens scan example.com --cve
+```
 
 ---
 

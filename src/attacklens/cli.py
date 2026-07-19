@@ -51,6 +51,7 @@ def scan(
     output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write Markdown report to this file."),
     json_output: Optional[Path] = typer.Option(None, "--json", help="Write JSON report to this file."),
     no_ai: bool = typer.Option(False, "--no-ai", help="Skip AI analysis; use rule-based summary only."),
+    cve: bool = typer.Option(False, "--cve", help="Query NVD for CVEs against fingerprinted software. Adds 30-60s to the scan."),
 ) -> None:
     """Scan a domain end-to-end and print a summary."""
     _print_banner()
@@ -65,7 +66,7 @@ def scan(
         def on_progress(msg: str) -> None:
             progress.update(task_id, description=msg)
 
-        report = scan_domain(domain, use_ai=not no_ai, on_progress=on_progress)
+        report = scan_domain(domain, use_ai=not no_ai, use_cve=cve, on_progress=on_progress)
 
     counts = report.counts()
     table = Table(title=f"Scan summary — {report.meta.domain}", show_lines=False)

@@ -4,6 +4,8 @@ from attacklens.scanner.headers import scan_security_headers
 from attacklens.scanner.tls_scanner import scan_tls
 from attacklens.scanner.exposed_paths import scan_exposed_paths
 from attacklens.scanner.secrets import scan_secrets
+from attacklens.scanner.tech_detection import scan_tech
+from attacklens.scanner.cve_scanner import scan_cves
 
 __all__ = [
     "enumerate_subdomains",
@@ -12,4 +14,6 @@ __all__ = [
     "scan_tls",
     "scan_exposed_paths",
     "scan_secrets",
+    "scan_tech",
+    "scan_cves",
 ]

@@ -19,7 +19,19 @@ Prioritized by expected user impact vs implementation cost. Each item lists the 
 
 ---
 
-## v0.2 — Actionable Monitoring _(next)_
+## v0.2 — Software fingerprinting + CVE lookup (shipped)
+
+**Shipped early from the v0.3 roadmap based on user feedback that "detects vulnerabilities" was the top ambiguity to resolve.**
+
+- Tech stack fingerprinting from `Server` / `X-Powered-By` headers, HTML `<meta name="generator">`, and versioned script filenames (jQuery, Bootstrap, React, Angular, Vue, Lodash, Moment.js)
+- Real-time CVE lookup against the NIST NVD REST API, opt-in via `--cve` flag / UI checkbox
+- CVSS v3.1 → severity mapping (with v3.0 / v2 fallback)
+- Rate-limited to respect NVD limits (5/30s without key, 50/30s with `NVD_API_KEY`)
+- Reports only MEDIUM-and-above CVEs by default to keep the report actionable
+
+---
+
+## v0.3 — Actionable Monitoring _(next)_
 
 **Theme:** turn one-shot scans into continuous visibility.
 
@@ -32,21 +44,21 @@ Prioritized by expected user impact vs implementation cost. Each item lists the 
 
 ---
 
-## v0.3 — Deeper Detection
+## v0.4 — Deeper Detection
 
 **Theme:** raise finding coverage and confidence.
 
 | Feature | Why it matters | Acceptance |
 |---------|----------------|------------|
 | **Entropy-based secret confirmation** | Reduce false-positive rate on `secret.*` findings below 2%. | Regex hit + Shannon entropy > threshold before flagging. |
-| **Software fingerprinting + CVE match** | Convert "we detected nginx 1.14" into "CVE-2021-23017 applies." | Fingerprint from `Server`/`X-Powered-By`; look up against NVD JSON dumps. |
+| **CPE-based CVE matching** | Reduce CVE false positives (keyword search overmatches — e.g. `nginx 1.14` matches CVEs for unrelated nginx modules). | Construct proper CPE 2.3 URIs; use NVD `cpeName` param; parse `configurations.nodes` to confirm version applicability. |
 | **`security.txt` linting** | Present-but-broken security.txt is worse than missing. | Parse per RFC 9116; flag missing `Contact` / stale `Expires`. |
 | **Additional subdomain sources** | crt.sh has gaps; adding sources meaningfully improves coverage. | Merge results from `dnsdumpster` + optional Shodan (API-key gated). |
 | **Wayback Machine endpoint discovery** | Historical endpoints often still resolve and are forgotten. | Query `web.archive.org/cdx` for unique paths, probe for live 200s. |
 
 ---
 
-## v0.4 — Enterprise Report UX
+## v0.5 — Enterprise Report UX
 
 **Theme:** make reports credible in a boardroom.
 
@@ -58,7 +70,7 @@ Prioritized by expected user impact vs implementation cost. Each item lists the 
 
 ---
 
-## v0.5 — Integrations
+## v0.6 — Integrations
 
 **Theme:** meet users in the tools they already use.
 

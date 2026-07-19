@@ -21,6 +21,7 @@ class Settings:
     openai_model: str
     anthropic_api_key: Optional[str]
     anthropic_model: str
+    nvd_api_key: Optional[str]
 
     @property
     def preferred_llm_provider(self) -> Optional[str]:
@@ -58,6 +59,7 @@ def load_settings() -> Settings:
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
         anthropic_api_key=os.getenv("ANTHROPIC_API_KEY"),
         anthropic_model=os.getenv("ANTHROPIC_MODEL", "claude-3-5-sonnet-latest"),
+        nvd_api_key=os.getenv("NVD_API_KEY"),
     )
 
 

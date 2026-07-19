@@ -63,13 +63,15 @@ def _render_header() -> None:
 
 def _render_metric_cards(report) -> None:
     counts = report.counts()
-    cols = st.columns(6)
+    cve_count = sum(1 for f in report.findings if f.category.value == "cve" and f.id.startswith("cve.cve-"))
+    cols = st.columns(7)
     cols[0].metric("Risk score", f"{report.risk_score}/100")
     cols[1].metric("Critical", counts["CRITICAL"])
     cols[2].metric("High", counts["HIGH"])
     cols[3].metric("Medium", counts["MEDIUM"])
     cols[4].metric("Low", counts["LOW"])
     cols[5].metric("Subdomains", len(report.subdomains))
+    cols[6].metric("CVEs matched", cve_count)
 
 
 def _render_severity_chart(report) -> None:
@@ -149,6 +151,11 @@ def main() -> None:
             help="Only scan domains you own or have explicit permission to test.",
         )
         use_ai = st.checkbox("Use AI executive summary", value=True)
+        use_cve = st.checkbox(
+            "Query NVD for CVEs (adds ~30-60s)",
+            value=False,
+            help="Fingerprints software from the target's response headers / HTML and cross-references with the NIST National Vulnerability Database.",
+        )
         run = st.button("Run scan", type="primary", width='stretch')
         st.markdown("---")
         st.caption(
@@ -170,6 +177,8 @@ def main() -> None:
             - TLS certificate validity and protocol version
             - Commonly-exposed sensitive paths (`.env`, `.git`, admin panels, etc.)
             - Leaked secrets in client-side JavaScript
+            - Software fingerprinting (nginx, Apache, PHP, jQuery, WordPress, etc.)
+            - **CVE lookup against NIST NVD** (opt-in — enable the checkbox in the sidebar)
             - AI-generated executive summary and prioritized remediation
             """
         )
@@ -190,7 +199,7 @@ def main() -> None:
 
     t0 = time.perf_counter()
     try:
-        report = scan_domain(domain, use_ai=use_ai, on_progress=on_progress)
+        report = scan_domain(domain, use_ai=use_ai, use_cve=use_cve, on_progress=on_progress)
     except Exception as e:
         status.empty()
         progress.empty()

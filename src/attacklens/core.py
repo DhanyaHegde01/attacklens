@@ -21,11 +21,13 @@ from attacklens.ai.analyzer import analyze_with_ai
 from attacklens.config import SETTINGS
 from attacklens.report.models import Finding, ScanMeta, ScanReport
 from attacklens.report.scoring import compute_risk_score
+from attacklens.scanner.cve_scanner import scan_cves
 from attacklens.scanner.dns_scanner import scan_dns
 from attacklens.scanner.exposed_paths import scan_exposed_paths
 from attacklens.scanner.headers import scan_security_headers
 from attacklens.scanner.secrets import scan_secrets
 from attacklens.scanner.subdomain import enumerate_subdomains
+from attacklens.scanner.tech_detection import scan_tech
 from attacklens.scanner.tls_scanner import scan_tls
 
 
@@ -51,6 +53,7 @@ def _to_https(host: str) -> str:
 async def _run_scan(
     domain: str,
     use_ai: bool,
+    use_cve: bool,
     on_progress: ProgressCallback,
 ) -> ScanReport:
     started = datetime.now(timezone.utc)
@@ -90,6 +93,19 @@ async def _run_scan(
     all_findings.extend(await scan_secrets(base_url))
     modules_run.append("secrets")
 
+    notify("Fingerprinting software stack…")
+    detected_software, tech_findings = await scan_tech(base_url)
+    all_findings.extend(tech_findings)
+    modules_run.append("tech_detection")
+
+    if use_cve and detected_software:
+        notify(
+            f"Querying NVD for CVEs affecting {len(detected_software[:5])} detected software items "
+            "(this may take 30-60s due to NVD rate limits)…"
+        )
+        all_findings.extend(await scan_cves(detected_software))
+        modules_run.append("cve_scanner")
+
     risk_score = compute_risk_score(all_findings)
 
     ai_assessment = None
@@ -125,6 +141,7 @@ def scan_domain(
     target: str,
     *,
     use_ai: bool = True,
+    use_cve: bool = False,
     on_progress: ProgressCallback = None,
 ) -> ScanReport:
     """Run the full scan pipeline against a domain (blocking API).
@@ -135,10 +152,13 @@ def scan_domain(
         Domain (with or without scheme). Only the hostname is used.
     use_ai : bool
         Whether to run the LLM analysis layer (falls back to rules if no provider).
+    use_cve : bool
+        Whether to query NVD for CVEs against fingerprinted software.
+        Off by default because NVD rate limits add 30–60s to the scan.
     on_progress : callable, optional
         Invoked with a human-readable status string as each stage begins.
     """
     domain = _normalize_domain(target)
     if not domain:
         raise ValueError(f"Could not parse a valid domain from: {target!r}")
-    return asyncio.run(_run_scan(domain, use_ai, on_progress))
+    return asyncio.run(_run_scan(domain, use_ai, use_cve, on_progress))

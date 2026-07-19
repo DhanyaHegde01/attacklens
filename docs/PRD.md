@@ -29,13 +29,14 @@ Existing tooling is either **too technical** (nmap, nuclei, subfinder — powerf
 | **Product / Program manager on a security team** | Needs to translate security findings into roadmap items for eng leadership. | LLM-generated executive summary + business-impact narrative built into every report. |
 | **Enterprise SecOps analyst evaluating an ASM vendor** | Wants to sanity-check vendor claims on a known domain. | Rapid, transparent, open-source second opinion. |
 
-## 3. Non-goals (v0.1)
+## 3. Non-goals (v0.2)
 
 - **Active exploitation** (SQLi, XSS payloads, fuzzing). Explicitly out of scope for legal + ethical reasons.
 - **Continuous monitoring / diffing.** v1 is on-demand scanning; monitoring is a follow-up (see ROADMAP).
-- **Full mobile-app scanning** (APK static analysis). Out of scope for v0.1.
-- **Full CVE / vulnerability database integration.** v0.1 does not fingerprint software versions against NVD.
-- **Multi-tenant SaaS deployment.** v0.1 runs as a local CLI + local Streamlit UI.
+- **Full mobile-app scanning** (APK static analysis). Out of scope for v0.2.
+- **Multi-tenant SaaS deployment.** v0.2 runs as a local CLI + local Streamlit UI.
+
+**Shipped in v0.2 (was a v0.1 non-goal):** Software fingerprinting + CVE lookup against the NIST NVD. Currently uses keyword-based matching which is deliberately conservative (only surfaces MEDIUM+ CVSS) to keep false positives low. CPE-based exact matching is on the v0.4 roadmap.
 
 ## 4. Success criteria
 
@@ -115,6 +116,12 @@ Existing tooling is either **too technical** (nmap, nuclei, subfinder — powerf
 ### 7.5 Every finding ships with a remediation
 **Decision:** Findings without a remediation string are treated as a bug.
 **Why:** This is the single biggest gap in most open-source scanners. A finding without a remediation is a task the user has to research further; a finding *with* a remediation is a task they can execute. This is what separates a scanner from a *product*.
+
+### 7.6 CVE lookup is opt-in and MEDIUM+
+**Decision:** CVE lookup requires `--cve` (CLI) or a UI checkbox. Only CVSS ≥ 4.0 (MEDIUM+) CVEs are reported.
+**Alternative considered:** On by default, report all CVEs.
+**Why opt-in:** NVD rate limits mean a full CVE scan adds 30–60s per scan without an API key. The default flow should feel snappy — opt-in preserves that while still exposing the capability.
+**Why MEDIUM+:** NVD keyword search over-matches — searching "nginx 1.14" returns CVEs for many unrelated nginx modules. Cutting off at MEDIUM removes most of the noise floor. CPE-based exact matching (v0.4) will let us safely lower the threshold.
 
 ## 8. Risks and mitigations
 

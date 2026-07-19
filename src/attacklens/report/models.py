@@ -30,6 +30,32 @@ class Category(str, Enum):
     SECRET_LEAK = "secret_leak"
     THIRD_PARTY = "third_party"
     DNS = "dns"
+    TECH = "tech"
+    CVE = "cve"
+
+
+class DetectedSoftware(BaseModel):
+    """Software fingerprinted from public HTTP responses / HTML."""
+
+    name: str
+    version: Optional[str] = None
+    source: str = Field(..., description="Where we detected it: 'server_header', 'x_powered_by', 'meta_generator', 'script_src'")
+    evidence: str
+
+
+def cvss_to_severity(score: Optional[float]) -> "Severity":
+    """Map a CVSS v3 base score to an AttackLens severity bucket."""
+    if score is None:
+        return Severity.INFO
+    if score >= 9.0:
+        return Severity.CRITICAL
+    if score >= 7.0:
+        return Severity.HIGH
+    if score >= 4.0:
+        return Severity.MEDIUM
+    if score > 0.0:
+        return Severity.LOW
+    return Severity.INFO
 
 
 class Finding(BaseModel):
