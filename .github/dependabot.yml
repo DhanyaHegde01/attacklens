@@ -1,0 +1,87 @@
+# Dependabot configuration for AttackLens.
+#
+# Design intent:
+# - Weekly cadence keeps PRs from drowning the repo.
+# - Minor/patch updates are grouped so a normal week produces 3-4 PRs, not 30.
+# - Major-version bumps stay ungrouped so breaking changes get individual review.
+# - Commit-message prefixes match the repo's existing convention (feat/ci/deps).
+
+version: 2
+updates:
+  # -----------------------------------------------------------------------
+  # Python runtime + dev dependencies (parsed from pyproject.toml)
+  # -----------------------------------------------------------------------
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "python"
+    groups:
+      # Test tooling: bundle pytest + friends into one PR.
+      dev-tooling:
+        patterns:
+          - "pytest*"
+          - "respx"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # AI provider SDKs move fast; bundle non-breaking bumps.
+      ai-providers:
+        patterns:
+          - "openai"
+          - "anthropic"
+        update-types:
+          - "minor"
+          - "patch"
+
+      # Everything else in the runtime — one weekly PR unless something breaks.
+      runtime:
+        patterns:
+          - "httpx"
+          - "dnspython"
+          - "pydantic"
+          - "streamlit"
+          - "typer"
+          - "rich"
+          - "tldextract"
+          - "python-dotenv"
+          - "pandas"
+          - "plotly"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # -----------------------------------------------------------------------
+  # GitHub Actions used by .github/workflows/*.yml
+  # -----------------------------------------------------------------------
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
